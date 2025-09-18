@@ -1,0 +1,199 @@
+
+import java.io.BufferedReader;
+import java.io.PrintStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+
+/**
+ * Principal cuenta permite registrar cuentas y realizar 
+ * transacciones como depositar o retirar.
+ * 
+ * 
+ * @author (Raquel Gómez) 
+ * @version 1.0 
+*/
+public class PrincipalCuenta {
+    
+  static BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+  static PrintStream out = System.out;
+  ArrayList<Cuenta> cuentas = new ArrayList<>();
+  Cuenta cuentaActual = null;
+  
+  /**
+  * Método principal de la aplicación.
+  * @throws Exception en caso de error de entrada/salida
+  */
+  public static void main(String[] args) throws Exception {
+    new PrincipalCuenta().ejecutar();
+  }
+  
+  private void ejecutar() throws Exception {
+    boolean continuar = true;
+      while (continuar) {
+        mostrarMenu();
+        int opcion = leerOpcion();
+        continuar = ejecutarAccion(opcion);
+      }
+  }
+  
+  /** Muestra el menú principal. */   
+  private void mostrarMenu() {
+    out.println("\n Menú principal");
+    out.println("1. Crear Cuenta");
+    out.println("2. Conocer la cantidad de Cuentas Creadas");
+    out.println("3. Listar Cuentas");
+    out.println("4. Seleccionar Cuenta actual");
+    out.println("5. Depositar");
+    out.println("6. Retirar");
+    out.println("7. Consultar Saldo");
+    out.println("8. Consultar Estado");
+    out.println("0. Salir");
+  }
+
+  /**
+   * Lee la opción ingresada por el usuario.
+   *
+   * @return opción seleccionada.
+   */
+  static int leerOpcion() throws Exception {
+    out.print("Selecione su opción: ");
+    return Integer.parseInt(in.readLine());
+  }
+  
+  /**
+   * Ejecuta la acción seleccionada por el usuario.
+   *
+   * @param opcion opción seleccionada
+   * @return true si continúa, false si debe salir
+   */
+  private boolean ejecutarAccion(int opcion) throws Exception {
+    boolean noSalir = true;
+    int opc = 0;
+    switch(opcion) {
+      case 1: crearCuenta();
+        break;
+      case 2: out.println("Cantidad total de cuentas: "+ Cuenta.getCantCuentasCreadas());
+        break;
+      case 3: listarCuentas();
+        break;
+      case 4: seleccionarCuenta();
+        break;
+      case 5: realizarDeposito();
+        break;
+      case 6: realizarRetiro();
+        break;
+      case 7: consultarSaldo();
+        break;
+      case 8: consultarEstado();
+        break;
+      case 0: 
+        out.println("Saliendo del sistema");
+        return false;
+      default: 
+        out.println("Opción no válida");
+    }
+    return true;
+  }
+
+  /**
+  * Crea una nueva cuenta solicitando datos al usuario.
+  * @throws Exception en caso de error de entrada
+  */
+  private void crearCuenta() throws Exception {
+    out.println("Digite el saldo inicial");
+    double saldoInicial = Double.parseDouble(in.readLine());
+    out.print("¿Desea ingresar nombre del cuentahabiente ahora? (s/n): ");
+    char resp = in.readLine().charAt(0);
+    if (resp == 's' || resp == 'S') {
+      out.print("Digite el nombre: ");
+      String nombre = in.readLine();
+      cuentas.add(new Cuenta(nombre, saldoInicial));
+    } else {
+      cuentas.add(new Cuenta(saldoInicial));
+    }
+  }
+  
+  /**
+  * Lista todas las cuentas creadas en consola.
+  */
+  private void listarCuentas() {
+    if (cuentas.isEmpty()) {
+      out.println("No hay cuentas creadas.");
+      return;
+    }
+    
+    out.println("\n===== Listado de cuentas =====");
+    for (int i = 0; i < cuentas.size(); i++) {
+      out.println((i + 1) + ") " + cuentas.get(i));
+    }
+  } 
+
+  /**
+  * Permite seleccionar una cuenta de la lista como cuenta actual.
+  * @throws Exception en caso de error de entrada
+  */
+  private void seleccionarCuenta() throws Exception {
+    listarCuentas();
+    if (cuentas.isEmpty()) return;
+
+    out.print("Digite el número de cuenta en la lista: ");
+    int index = Integer.parseInt(in.readLine());
+    if (index > 0 && index <= cuentas.size()) {
+      cuentaActual = cuentas.get(index - 1);
+      out.println("Cuenta seleccionada: " + cuentaActual);
+    } else {
+      out.println("Número inválido.");
+    }
+  }
+
+  /**
+  * Deposita dinero en la cuenta seleccionada.
+  * @throws Exception en caso de error de entrada
+  */
+  private void realizarDeposito() throws Exception {
+    if (!validarCuentaSeleccionada()) return;
+    out.print("Digite el monto a depositar: ");
+    double monto = Double.parseDouble(in.readLine());
+    out.println("Saldo actualizado: " + cuentaActual.depositar(monto));
+    }
+
+  /**
+  * Retira dinero de la cuenta seleccionada.
+  * @throws Exception en caso de error de entrada
+  */
+  private void realizarRetiro() throws Exception {
+    if (!validarCuentaSeleccionada()) return;
+    out.print("Digite el monto a retirar: ");
+    double monto = Double.parseDouble(in.readLine());
+    out.println("Saldo actualizado: " + cuentaActual.retirar(monto));
+  }
+
+  /**
+  * Consulta el saldo de la cuenta seleccionada.
+  */
+  private void consultarSaldo() {
+    if (!validarCuentaSeleccionada()) return;
+    out.println("Saldo actual: " + cuentaActual.getSaldo());
+  }
+  
+  /**
+  * Muestra el estado completo de la cuenta seleccionada.
+  */
+  private void consultarEstado() {
+    if (!validarCuentaSeleccionada()) return;
+    out.println("Estado actual: " + cuentaActual);
+  }
+
+  /**
+  * Verifica si existe una cuenta seleccionada.
+  * @return true si hay cuenta actual, false si no
+  */
+  private boolean validarCuentaSeleccionada() {
+    if (cuentaActual == null) {
+      out.println("Debe seleccionar una cuenta primero.");
+      return false;
+    }
+    return true;
+  }
+}
+}
