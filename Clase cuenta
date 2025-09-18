@@ -1,0 +1,140 @@
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+/**
+ * Clase cuenta permite registrar cuentas y realizar 
+ * transacciones como depositar o retirar.
+ * 
+ * 
+ * @author (Raquel Gómez) 
+ * @version 1.0 
+*/
+public class Cuenta {
+  private String codCuenta = "cta-";
+  private double saldo;
+  private String nombreCuentaHabiente;
+  private String fechaCreacion;
+  private int cantDepositosRealizados;
+  private int cantRetirosExitososRealizados;
+  private static int cantCuentasCreadas = 0;
+
+  /**
+  * Constructor que crea una cuenta con nombre y saldo inicial.
+  * @param nombreCuentaHabiente nombre del cuentahabiente
+  * @param pSaldo saldo inicial de la cuenta
+  */
+  public Cuenta(String nombreCuentaHabiente, double pSaldo) {
+    this.nombreCuentaHabiente = nombreCuentaHabiente;
+    this.saldo = pSaldo;
+    cantCuentasCreadas++;
+    this.codCuenta += cantCuentasCreadas;
+    this.fechaCreacion = determinarFechaHoraActual();
+    this.cantDepositosRealizados = 0;
+    this.cantRetirosExitososRealizados = 0;
+  }
+
+  /**
+  * Constructor que crea una cuenta solo con saldo inicial.
+  * El nombre del cuentahabiente se establece como "Desconocido".
+  * @param pSaldo saldo inicial de la cuenta
+  */
+  public Cuenta(double pSaldo) {
+    this("Desconocido", pSaldo);
+  }
+  
+  /**
+  * Asigna el nombre del cuentahabiente.
+  * @param pNombreCuentaHabiente nombre a asignar
+  */
+  public void setNombreCuentaHabiente(String pNombreCuentaHabiente) {
+    this.nombreCuentaHabiente = pNombreCuentaHabiente;
+  }
+
+  /**
+  * Devuelve el código de la cuenta.
+  * @return código de la cuenta
+  */
+  public String getCodCuenta() {
+    return codCuenta;
+  }
+
+  /**
+  * Devuelve el saldo de la cuenta.
+  * @return saldo actual
+  */
+  public double getSaldo() {
+    return saldo;
+  }
+
+  /**
+  * Realiza un depósito en la cuenta.
+  * @param monto monto a depositar
+  * @return saldo actualizado después del depósito
+  */
+  public double depositar(double monto){
+    if (monto > 0) {
+      saldo += monto;
+      cantDepositosRealizados++;
+    }
+    return saldo;
+  }
+
+  /**
+  * Realiza un retiro en la cuenta (si hay fondos).
+  * @param monto monto a retirar
+  * @return saldo actualizado después del retiro
+  */
+  public double retirar(double monto) {
+    if (validarRetiro(monto)) {
+      saldo -= monto;
+      cantRetirosExitososRealizados++;
+    }
+    return saldo;
+  }
+
+  /**
+  * Valida si es posible realizar un retiro.
+  * @param monto monto a retirar
+  * @return true si hay fondos suficientes, false en caso contrario
+  */
+  private boolean validarRetiro(double monto) {
+    return monto > 0 && monto <= saldo;
+  }
+
+  /**
+  * Devuelve la cantidad de cuentas creadas (atributo de clase).
+  * @return cantidad de cuentas creadas
+  */
+  public static int getCantCuentasCreadas(){
+    return cantCuentasCreadas;
+  }
+
+  /**
+  * Devuelve fecha y hora de la creación.
+  * @return fechaCreacion 
+  */
+  private String determinarFechaHoraActual() {
+    Date fecha = new Date(System.currentTimeMillis());
+    DateFormat formatoFecha = new SimpleDateFormat("dd/MM/yy HH:mm:ss");
+    return formatoFecha.format(fecha);
+  }
+
+  /**
+  * Devuelve una representación en texto del estado de la cuenta.
+  * @return estado de la cuenta en formato String
+  */
+  public String toString() {
+    String msg = "";
+    msg += "=============== Ficha Cuenta ===============";
+    msg += " Código: " + codCuenta + "\n";
+    msg += "| Nombre: " + nombreCuentaHabiente + "\n";
+    msg += "| Saldo disponible: " + saldo + "\n";
+    msg += "| Fecha Creación: " + fechaCreacion + "\n";
+    msg += "| Depósito exitosos: " + cantDepositosRealizados + "\n";
+    msg += "| Retiros exitosos: " + cantRetirosExitososRealizados + "\n";
+    msg += "=====================================\n\n";
+    
+    return msg;
+  }
+
